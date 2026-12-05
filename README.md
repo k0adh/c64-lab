@@ -10,8 +10,18 @@ C64 Lab is a workspace for writing original Commodore 64 programs and testing th
 
 A small repair game is a candidate for the first playable build. It would have tile movement, walls, a win condition, and a restart. That gives the VICE monitor a practical test. Send input and verify that the player can enter an open tile and is blocked by a wall.
 
+## Second milestone
+
+Run the verified `HELLO VICE` smoke test through a Model Context Protocol (MCP) tool on the Debian droplet.
+
+1. Connect an MCP client to the tool over an authenticated connection.
+2. Run `./smoke-test.sh` from the C64 Lab checkout and return the resulting PNG to the client.
+3. Confirm that the screenshot returned through MCP shows `HELLO VICE` followed by `READY.`
+
+If the smoke test fails, return the emulator log so the failure can be diagnosed from the client.
+
 ## Later experiments
 
 - Try C and 6510 assembly alongside BASIC.
-- Explore an MCP connection that lets a coding assistant load programs, send input, and inspect VICE. Try remote access on Linux once the local workflow is repeatable.
+- Extend the MCP connection so a coding assistant can load programs, send input, and inspect VICE.
 - Explore GEOS and a text-mode browser.
