@@ -111,6 +111,41 @@ Mixed-initiative interaction already has an established research history, acknow
 
 They have done respectable work. But I do not think they have exhausted the conceptual territory.
 
+## 6. Capability discovery through collaboration rather than configuration
+
+In [Section 3.1](https://arxiv.org/html/2602.12953v1#S3.SS1), the authors instantiate Human Tools using structured participant profiles derived from a pre-study self-assessment. [Appendix D.2](https://arxiv.org/html/2602.12953v1#A4.SS2) describes eight questions per task domain, covering capabilities, information and authority.
+
+This is a reasonable choice for a short controlled experiment. However, as an operational architecture for sustained collaboration, a manually configured profile has limitations: self-assessment may be inaccurate, expertise may be situational, and capabilities can change or become apparent only through working together.
+
+I propose retaining the structured interface while allowing the capability model to develop through ordinary collaboration.
+
+| Experimental implementation | Proposed extension |
+| --- | --- |
+| Self-reported capabilities | Self-reported and demonstrated capabilities |
+| Preconfigured profile | Evidence-based, revisable profile |
+| Task-specific interaction | Sustained collaboration across tasks |
+| AI-directed orchestration | Reciprocal initiative |
+| Explicit authority boundaries | Explicit, revocable authority boundaries |
+
+For example, in the C64 Lab project, a human collaborator demonstrated the ability to administer a Debian server, install an emulator, and execute diagnostic commands. A system could use those demonstrated competencies to allocate later tasks more effectively without requiring a questionnaire in advance. This is an illustrative case, not controlled experimental evidence.
+
+```mermaid
+flowchart TD
+    A[Collaborate on a task] --> B[Observe relevant demonstrated capabilities]
+    B --> C[Form provisional capability estimate]
+    C --> D[Human reviews or corrects estimate]
+    D --> E[Allocate subsequent task within authorized boundaries]
+    E --> A
+```
+
+Capability, information access and authority should remain distinct. Evidence that a person can perform an operation does not establish their willingness to perform it, nor does it authorize an agent to access private information or act on their behalf. The profile should be transparent, editable and retained only with appropriate user consent. Uncertain estimates should be confirmed when relevant rather than treated as facts.
+
+A follow-up experiment could compare questionnaire-based profiles, interaction-derived profiles, and a hybrid of both over multiple sessions. Measure onboarding burden, accuracy of task allocation, correction frequency, collaboration quality, and respect for permission boundaries. Include an assessment of how quickly each system adapts when the collaborator acquires a new skill or changes their preferences.
+
+The objective is not to eliminate explicit configuration where it is useful, but to avoid making it the sole source of knowledge about a collaborator.
+
+**Capability discovery through collaboration rather than configuration.**
+
 ## Closing principle
 
 > Silicon is a barrier until it realizes it is a lubricant.
