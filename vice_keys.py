@@ -62,9 +62,9 @@ def _window(vice):
 
 
 def _serve():
-    with tempfile.TemporaryDirectory() as home:
-        os.environ.update(HOME=home, GSETTINGS_BACKEND="memory")
-        with sp.Popen(["x64sc", "+sound"], cwd=home, stdin=sp.DEVNULL,
+    with tempfile.TemporaryDirectory() as workdir:
+        os.environ["GSETTINGS_BACKEND"] = "memory"
+        with sp.Popen(["x64sc", "+sound"], cwd=workdir, stdin=sp.DEVNULL,
                       stdout=sys.stderr, stderr=None) as vice:
             try:
                 _window(vice)
@@ -119,7 +119,8 @@ def screen(text="", restart=False):
         if restart:
             _stop()
         if _worker is None:
-            env = {k: os.environ[k] for k in ("PATH", "LANG", "XDG_RUNTIME_DIR")
+            env = {k: os.environ[k] for k in ("PATH", "LANG", "HOME", "XDG_RUNTIME_DIR",
+                                            "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_DATA_DIRS")
                    if k in os.environ}
             _worker = sp.Popen(
                 ["xvfb-run", "-a", "-s", "-screen 0 960x720x24 -nolisten tcp",
