@@ -14,8 +14,10 @@ class KeyboardTests(unittest.TestCase):
     def test_input(self):
         with patch.object(vice_keys, "_run") as run, patch("time.sleep"):
             vice_keys._type(vice_keys._keys('PRINT "HI"\r\n'))
-            self.assertEqual(run.call_args_list[0].args[-1], 'print "hi"')
-            self.assertEqual(run.call_args_list[1].args, ("xdotool", "key", "Return"))
+            keys = [call.args[2] for call in run.call_args_list]
+            self.assertEqual(keys, [*"print", "space", "quotedbl", "h", "i", "quotedbl", "Return"])
+            for call, key in zip(run.call_args_list, keys):
+                self.assertEqual(call.args, ("xdotool", "keydown", key, "sleep", "0.08", "keyup", key))
             run.reset_mock()
             vice_keys._type("")
             run.assert_not_called()
