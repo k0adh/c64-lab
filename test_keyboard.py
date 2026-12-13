@@ -33,3 +33,19 @@ class KeyboardTests(unittest.TestCase):
         png = vice_keys.screen("PRINT A*7\n")
         Path("keyboard-check.png").write_bytes(png)
         print("Inspect keyboard-check.png for 42 followed by READY.")
+
+    def test_rom_lookup(self):
+        import os
+        with patch.dict(os.environ, HOME="/home/vice", CONTROL_PLANE_API_KEY="dummy"), \
+                patch.object(vice_keys, "_worker", None), \
+                patch.object(vice_keys.sp, "Popen", side_effect=OSError("probe")) as spawn:
+            with self.assertRaisesRegex(OSError, "probe"):
+                vice_keys.screen()
+            env = spawn.call_args.kwargs["env"]
+            self.assertEqual(env["HOME"], "/home/vice")
+            self.assertNotIn("CONTROL_PLANE_API_KEY", env)
+        with patch.dict(os.environ, HOME="/home/vice"), \
+                patch.object(vice_keys.sp, "Popen", side_effect=OSError("probe")):
+            with self.assertRaisesRegex(OSError, "probe"):
+                vice_keys._serve()
+            self.assertEqual(os.environ["HOME"], "/home/vice")
