@@ -23,7 +23,7 @@ def _keys(text):
 
 
 def _run(*args):
-    return sp.check_output(args, timeout=10, stderr=sp.DEVNULL)
+    return sp.check_output(args, timeout=10, stderr=None)
 
 
 def _type(text):
@@ -35,14 +35,39 @@ def _type(text):
             _run("xdotool", "type", "--delay", "85", "--", line)
 
 
+def _window(vice):
+    # Only VICE runs on this private display. GTK class names vary by build.
+    deadline = time.monotonic() + 20
+    seen = []
+    while time.monotonic() < deadline:
+        if vice.poll() is not None:
+            raise RuntimeError(f"VICE exited before opening its window (status {vice.returncode})")
+        found = sp.run(["xdotool", "search", "--onlyvisible", "--maxdepth", "1",
+                        "--name", ".+"], stdout=sp.PIPE, timeout=3, text=True)
+        seen = found.stdout.split()
+        candidates = []
+        for wid in seen:
+            try:
+                geometry = _run("xdotool", "getwindowgeometry", "--shell", wid)
+                fields = dict(row.split("=", 1) for row in geometry.decode().splitlines() if "=" in row)
+                w, h = int(fields["WIDTH"]), int(fields["HEIGHT"])
+                if w >= 300 and h >= 200:
+                    candidates.append((w*h, wid))
+            except (sp.CalledProcessError, KeyError, ValueError):
+                continue  # transient window disappeared
+        if candidates:
+            return max(candidates)[1]
+        time.sleep(0.25)
+    raise TimeoutError(f"No visible VICE window after 20s. Last window IDs: {seen}")
+
+
 def _serve():
     with tempfile.TemporaryDirectory() as home:
         os.environ.update(HOME=home, GSETTINGS_BACKEND="memory")
-        with sp.Popen(["x64sc", "+sound", "-keymap", "0"], cwd=home, stdin=sp.DEVNULL,
-                      stdout=sp.DEVNULL, stderr=sp.DEVNULL) as vice:
+        with sp.Popen(["x64sc", "+sound"], cwd=home, stdin=sp.DEVNULL,
+                      stdout=sys.stderr, stderr=None) as vice:
             try:
-                window = _run("xdotool", "search", "--sync", "--onlyvisible",
-                              "--limit", "1", "--class", "(x64sc|vice)").strip()
+                _window(vice)
                 time.sleep(4)
                 while select.select([sys.stdin], [], [], 900)[0]:
                     line = sys.stdin.readline()
@@ -50,7 +75,7 @@ def _serve():
                         break
                     if vice.poll() is not None:
                         raise RuntimeError("VICE exited")
-                    _run("xdotool", "windowfocus", window.decode())
+                    _run("xdotool", "windowfocus", _window(vice))
                     _type(_keys(json.loads(line)))
                     time.sleep(0.6)
                     png = _run("import", "-window", "root", "png:-")
