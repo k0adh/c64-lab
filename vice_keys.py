@@ -26,13 +26,21 @@ def _run(*args):
     return sp.check_output(args, timeout=10, stderr=None)
 
 
+_SYMBOLS = dict(zip(
+    " !\"#$%&'()*+,-./:;<=>?@[\\]^_\x60{|}~\n",
+    ("space exclam quotedbl numbersign dollar percent ampersand apostrophe "
+     "parenleft parenright asterisk plus comma minus period slash colon "
+     "semicolon less equal greater question at bracketleft backslash "
+     "bracketright asciicircum underscore grave braceleft bar braceright "
+     "asciitilde Return").split(), strict=True))
+
+
 def _type(text):
-    for i, line in enumerate(text.split("\n")):
-        if i:
-            _run("xdotool", "key", "Return")
-            time.sleep(0.25)
-        if line:
-            _run("xdotool", "type", "--delay", "85", "--", line)
+    # Hold through multiple emulated keyboard scans, then allow release.
+    for char in text:
+        key = _SYMBOLS.get(char, char)
+        _run("xdotool", "keydown", key, "sleep", "0.08", "keyup", key)
+        time.sleep(0.30 if char == "\n" else 0.06)
 
 
 def _window(vice):
@@ -129,7 +137,7 @@ def screen(text="", restart=False):
         try:
             _worker.stdin.write(json.dumps(text).encode() + b"\n")
             _worker.stdin.flush()
-            if not select.select([_worker.stdout], [], [], 45)[0]:
+            if not select.select([_worker.stdout], [], [], 65)[0]:
                 raise TimeoutError("VICE keyboard timed out")
             data = base64.b64decode(_worker.stdout.readline().strip(), validate=True)
             if not data.startswith(b"\x89PNG\r\n\x1a\n"):
