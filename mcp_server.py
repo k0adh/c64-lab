@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
+from vice_keys import screen
 
 REPO = Path(__file__).resolve().parent
 server = FastMCP("C64 Lab")
@@ -52,6 +53,19 @@ def run_smoke_test() -> Image:
             return Image(data=screenshot.read_bytes(), format="png")
         except OSError as exc:
             raise ToolError(f"Could not read the C64 screenshot: {exc}") from exc
+
+
+@server.tool(title="Type on C64 and see the screen")
+def c64_keyboard(text: str = "", restart: bool = False) -> Image:
+    """Type into one shared live VICE session. Empty text takes a screenshot.
+    Use printable US ASCII (case folded), newline for RETURN, e.g. PRINT 6*7\n.
+    Max 120 characters and 8 returns. Restart discards RAM. State expires after
+    15 minutes idle or server restart. Only use with trusted users.
+    """
+    try:
+        return Image(data=screen(text, restart), format="png")
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise ToolError(str(exc)) from exc
 
 
 if __name__ == "__main__":
