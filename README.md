@@ -2,6 +2,8 @@
 
 C64 Lab builds original Commodore 64 games in BASIC and 6510 assembly. We use VICE for playtesting and a Debian host for remote emulator checks over the Model Context Protocol (MCP). Our hardware targets are the Commodore 64 Ultimate and the original C64.
 
+**[SILICA-64](silica-64/README.md)** explores offline neural inference on a stock 6510 with 64 KiB of RAM and up to 1 MiB of cartridge ROM. The first planned experiment is handwritten digit recognition.
+
 ## Play a game
 
 Six games and a [local two-player Friendly Fire prototype](games/friendly-fire/) are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
