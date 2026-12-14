@@ -23,6 +23,7 @@ def verify(capture=lambda:None):
  tick(True)
  for i in range(15):
   assert val('count')==i and val('band')==i//5
+  assert bytes(m[1024+283:1024+291]) == bytes([2,1,14,4,32,49+i//5,47,51])
   for _ in range(150):
    if i in (0,1) and val('delay')==4:capture()
    if val('pos')==val('target')+val('width')//2:break

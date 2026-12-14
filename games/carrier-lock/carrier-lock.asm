@@ -158,7 +158,7 @@ setup
  txa
  clc
  adc #49
- sta screen+285
+ sta screen+288
  lda seed
  and #15
  clc

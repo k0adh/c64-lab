@@ -16,7 +16,7 @@ Press Space to start. Use A/D to walk, W/S to climb, Space to vault and period t
 
 | Game | Program | Source | Guide |
 | --- | --- | --- | --- |
-| Carrier Lock | [PRG](games/carrier-lock/carrier-lock.prg) | [Assembly](games/carrier-lock/carrier-lock.asm) | [Controls and preview](games/carrier-lock/) |
+| Carrier Lock | [PRG](games/carrier-lock.prg) | [Assembly](games/carrier-lock/carrier-lock.asm) | [Controls and preview](games/carrier-lock/) |
 | Night Shift | [PRG](games/night-shift.prg) | [Assembly](games/night-shift.asm) | [Controls and preview](games/night-shift.md) |
 | One Breath | [PRG](games/one-breath.prg) | [Assembly](games/one-breath.asm) | [Controls and preview](games/one-breath.md) |
 | Moon Drift | [PRG](games/moon-drift.prg) | [Assembly](games/moon-drift.asm) | |
