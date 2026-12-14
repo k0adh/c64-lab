@@ -180,12 +180,18 @@ wait
  bpl -
  jmp wait
 recognized
+ lda #0
+ sta blocked
  lda types,x
  cmp #4
  bcc horizontal
- beq climb
+ bne +
+ jmp climb
++
  cmp #5
- beq down
+ bne +
+ jmp down
++
  cmp #6
  beq jump
  jmp advance
@@ -193,6 +199,7 @@ jump
  lda face
 horizontal
  tax
+ stx motion
  lda facing,x
  sta face
  lda x
@@ -216,13 +223,40 @@ left
  clc
  adc #19
 cross
+ sta dest
  sta x
+ jsr patrol
+ jsr obstacle
+ lda blocked
+ beq change
+ lda x
+ beq backleft
+ inc room
+ lda #0
+ beq restore
+backleft
+ dec room
+ lda #18
+restore
+ sta x
+ jmp advance
+change
  jsr load
  jmp advance
 inside
+ sta dest
+ jsr obstacle
+ lda blocked
+ beq +
+ jmp advance
++
+ lda dest
  sta x
- cpx #2
- bcc advance
+ lda motion
+ cmp #2
+ bcs +
+ jmp advance
++
  jsr leap
  jmp advance
 climb
@@ -294,9 +328,12 @@ advance
  beq stash
  lsr
  tax
+ lda blocked
+ bne caught
  lda catx,x
  cmp x
  bne bin
+caught
  lda #5
  jsr fx
  lda #3
@@ -420,6 +457,21 @@ quit
  jsr $ffd2
  rts
 ; triangles bounce on a 36-turn period
+obstacle
+ lda motion
+ cmp #2
+ bcs clearpath
+ lda y
+ cmp #1
+ beq clearpath
+ lsr
+ tax
+ lda catx,x
+ cmp dest
+ bne clearpath
+ inc blocked
+clearpath
+ rts
 patrol
  lda room
  asl
@@ -782,6 +834,9 @@ food !byte 0
 total !byte 0
 best !byte 0
 room !byte 0
+motion !byte 0
+blocked !byte 0
+dest !byte 0
 scene !byte 0
 clock !byte 0
 seed !byte 0
