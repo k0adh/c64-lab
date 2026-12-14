@@ -4,7 +4,7 @@ C64 Lab builds original Commodore 64 games in BASIC and 6510 assembly. We use VI
 
 ## Play a game
 
-Six playable programs are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
+Six games and a [local two-player Friendly Fire prototype](games/friendly-fire/) are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
 
 ```bash
 x64sc -autostart games/night-shift.prg
@@ -48,7 +48,7 @@ Press Space to start. Use A/D to walk, W/S to climb, Space to vault and period t
 ### Prototype network play
 
 - [ ] **LINK64** — Test a SwiftLink serial connection between two VICE instances. Measure round-trip latency, check packet integrity and synchronize two sprites. Repeat with the Ultimate and VICE.
-- [ ] **[Friendly Fire](games/friendly-fire/README.md)** — Build an original cooperative shooter with a shared survival objective and competing individual scores. Verify that both machines agree on game state.
+- [ ] **[Friendly Fire](games/friendly-fire/README.md)** — Local two-player waves and scoring are playable. Verify that both machines agree on game state.
 - [ ] **Online lobby** — Pair players by callsign in a C64 waiting room. Validate scores on the server and publish a simple HTML leaderboard with individual and team results.
 
 Other experiments include C development, GEOS and a text-mode browser.
