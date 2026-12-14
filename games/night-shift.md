@@ -19,6 +19,8 @@ Joystick port 2 also works. Release between moves and press fire to vault. The n
 
 Land on a green bin to raid it. The bins move between nights. Cats patrol the roofs and streets, moving one step per turn. Sharing a landing spot costs four extra turns and blocks pickup. Try waiting a turn. The middle walkway is safe. At 20 turns remaining the garbage crew takes the middle district's street bin. Look for a hidden snack on the far roof. A perfect run banks 21.
 
+The soundtrack leaves room for silence. Listen for passing traffic and drain drips, a rustle when you vault, a rattling lid when you raid a bin and a cat call when caught. M silences all three SID voices without costing a turn.
+
 ## Build and test
 
-Run `acme night-shift.asm` to build from the self-contained source, including the character set, sprites, maps and SID tune. The preview reconstructs video memory at turn boundaries during a scripted 6502 run. It omits intermediate animation and uses illustrative timing. CPU tests used simulated keyboard, joystick and raster input. Hardware and audio still need a playtest.
+Run `acme night-shift.asm` to build from the self-contained source, including the character set, sprites, maps and SID effects. The preview reconstructs video memory at turn boundaries during a scripted 6502 run. It omits intermediate animation and uses illustrative timing. CPU tests used simulated keyboard, joystick and raster input. Hardware and audio still need a playtest.

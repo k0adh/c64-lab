@@ -26,7 +26,11 @@ entry
  sta best
  sta mute
  sta last
- sta beat
+ sta ambient
+ sta duration
+ sta sound
+ sta phase
+ sta divider
  sta count
  ldx #24
 - sta s,x
@@ -50,12 +54,21 @@ entry
  bpl -
  lda #10
  sta s+24
- lda #$19
+ lda #$b8
  sta s+5
- sta s+12
- lda #$64
+ lda #$29
  sta s+6
+ lda #$06
+ sta s+12
+ lda #$35
  sta s+13
+ lda #$03
+ sta s+19
+ lda #$12
+ sta s+20
+ lda #48
+ sta ambient
+
 title
  lda #$30
  jsr page
@@ -564,27 +577,10 @@ input
  lda count
  and #7
  bne +
- lda #16
- sta s+11
  lda sp
  eor #1
  sta sp
-+ lda count
- cmp #12
- bcc joy
- lda #0
- sta count
- ldx beat
- lda melody,x
- sta s+1
- inx
- txa
- and #31
- sta beat
- lda #16
- sta s+4
- lda #17
- sta s+4
++
 joy
  lda $dc00
  eor #255
@@ -619,13 +615,129 @@ frame
  bpl frame
 - lda v+17
  bmi -
+; SID runs on video frames, independently of the turn clock.
+; Voice 1 alternates a passing car with a drain drip.
+ inc divider
+ lda divider
+ and #3
+ bne effects
+ dec ambient
+ lda ambient
+ beq street
+ cmp #151
+ bne effects
+ lda #0
+ sta s+4
+ jmp effects
+street
+ inc phase
+ lda $dc04
+ and #63
+ clc
+ adc #160
+ sta ambient
+ lda phase
+ and #1
+ beq drip
+ lda #$b8
+ sta s+5
+ lda #$29
+ sta s+6
+ lda #3
+ sta s+1
+ lda #$81
+ sta s+4
+ jmp effects
+drip
+ lda #$04
+ sta s+5
+ lda #$03
+ sta s+6
+ lda #56
+ sta s+1
+ lda #$11
+ sta s+4
+effects
+ lda duration
+ beq quiet
+ dec duration
+ bne active
+ lda #0
+ sta s+11
+ sta s+18
+quiet
  rts
-fx
+active
+ lda sound
+ cmp #5
+ beq yowl
+ cmp #40
+ beq quiet
+ lda duration
+ cmp #9
+ bne +
+ lda #0
+ sta s+18
+ sta s+11
+ rts
++ cmp #6
+ bne quiet
+ lda #14
  sta s+8
- lda #32
+ lda #$11
  sta s+11
- lda #33
+ lda #9
+ sta s+15
+ lda #$81
+ sta s+18
+ rts
+yowl
+ lda duration
+ cmp #13
+ bcc fall
+ inc s+8
+ rts
+fall
+ dec s+8
+ rts
+; Voice 2 rings the lid or bends a cat call. Voice 3 rustles.
+fx
+ sta sound
+ lda #0
  sta s+11
+ sta s+18
+ lda sound
+ cmp #40
+ beq swish
+ cmp #5
+ beq catcall
+ lda #12
+ sta duration
+ lda #36
+ sta s+15
+ lda #$81
+ sta s+18
+ lda sound
+ lsr
+ sta s+8
+ lda #$11
+ sta s+11
+ rts
+catcall
+ lda #22
+ sta duration
+ lda #19
+ sta s+8
+ lda #$21
+ sta s+11
+ rts
+swish
+ lda #4
+ sta duration
+ lda #5
+ sta s+15
+ lda #$81
+ sta s+18
  rts
 random
  lda seed
@@ -662,8 +774,6 @@ keys !text "4682ADWS795 "
 types !byte 0,1,4,5,0,1,4,5,2,3,7,6,0,1,4,5,0,1,6,4,7
 facing !byte 2,3,2,3
 delta !byte 255,1,253,3
-melody !byte 17,26,34,30,26,20,17,13,15,23,30,34,38,30,23,19
- !byte 13,20,26,30,34,40,38,30,15,23,30,23,26,20,19,13
 x !byte 0
 y !byte 0
 face !byte 0
@@ -682,7 +792,11 @@ target !byte 0
 catx !byte 0,0
 bins !fill 6,0
 offset !byte 0
-beat !byte 0
+ambient !byte 0
+duration !byte 0
+sound !byte 0
+phase !byte 0
+divider !byte 0
 count !byte 0
 mute !byte 0
 last !byte 0
