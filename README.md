@@ -48,7 +48,7 @@ Press Space to start. Use A/D to walk, W/S to climb, Space to vault and period t
 ### Prototype network play
 
 - [ ] **LINK64** — Test a SwiftLink serial connection between two VICE instances. Measure round-trip latency, check packet integrity and synchronize two sprites. Repeat with the Ultimate and VICE.
-- [ ] **Two-player arcade game** — Build an original cooperative shooter with a shared survival objective and competing individual scores. Verify that both machines agree on game state.
+- [ ] **[Friendly Fire](games/friendly-fire/README.md)** — Build an original cooperative shooter with a shared survival objective and competing individual scores. Verify that both machines agree on game state.
 - [ ] **Online lobby** — Pair players by callsign in a C64 waiting room. Validate scores on the server and publish a simple HTML leaderboard with individual and team results.
 
 Other experiments include C development, GEOS and a text-mode browser.
