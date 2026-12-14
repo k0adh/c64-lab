@@ -1,24 +1,77 @@
 # C64 Lab
 
-C64 Lab is a workspace for writing original Commodore 64 programs and testing them in the VICE emulator. The goal is a repeatable workflow that takes source code from a clean checkout to a working `.prg` file that can also be tested on a Commodore 64 Ultimate when hardware is available.
+C64 Lab builds original Commodore 64 games in BASIC and 6510 assembly. We use VICE for playtesting and a Debian host for remote emulator checks over the Model Context Protocol (MCP). Our hardware targets are the Commodore 64 Ultimate and the original C64.
 
-## First milestone
+## Play a game
 
-1. Build a tiny Commodore BASIC program into a `.prg` file and record the build and run steps.
-2. Load and run it in VICE, then verify that the emulated screen displays `HELLO VICE`.
-3. Repeat the build and emulator check from a clean checkout.
+Six playable programs are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
 
-A small repair game is a candidate for the first playable build. It would have tile movement, walls, a win condition, and a restart. That gives the VICE monitor a practical test. Send input and verify that the player can enter an open tile and is blocked by a wall.
+```bash
+x64sc -autostart games/night-shift.prg
+```
 
-## Second milestone
+Press Space to start. Use A/D to walk, W/S to climb, Space to vault and period to wait. Each move advances the clock. Bring the food back to the den before dawn.
 
-Run the verified `HELLO VICE` smoke test through a Model Context Protocol (MCP) tool on the Debian droplet.
+| Game | Program | Source | Guide |
+| --- | --- | --- | --- |
+| Night Shift | [PRG](games/night-shift.prg) | [Assembly](games/night-shift.asm) | [Controls and preview](games/night-shift.md) |
+| One Breath | [PRG](games/one-breath.prg) | [Assembly](games/one-breath.asm) | [Controls and preview](games/one-breath.md) |
+| Moon Drift | [PRG](games/moon-drift.prg) | [Assembly](games/moon-drift.asm) | |
+| Midnight Express | [PRG](games/midnight-express.prg) | [BASIC](games/midnight-express.bas) and [sprite routine](games/runner.asm) | |
+| Five Star | [PRG](games/five-star.prg) | [BASIC](games/five-star.bas) | |
+| Star Snatch | [PRG](games/star-snatch.prg) | [BASIC](games/star-snatch.bas) | |
 
-1. Connect an MCP client to the tool over an authenticated connection.
-2. Run `./smoke-test.sh` from the C64 Lab checkout and return the resulting PNG to the client.
-3. Confirm that the screenshot returned through MCP shows `HELLO VICE` followed by `READY.`
+[Midnight Bandit](games/midnight-bandit.bas) is available as BASIC source only.
 
-If the smoke test fails, return the emulator log so the failure can be diagnosed from the client.
+## Milestones reached
+
+- **BASIC to VICE.** [The smoke test](smoke-test.sh) builds [hello.bas](hello.bas) with `petcat`, starts headless VICE under Xvfb and captures a PNG.
+- **Remote emulator access.** The Debian MCP server exposes `run_smoke_test`. The authenticated tunnel connected and discovered the tool. The server returns a screenshot on success or diagnostic output on failure.
+- **Interactive keyboard control.** All five keyboard tests passed on Debian with VICE 3.9, including the live test that sends BASIC commands across two calls. The [keyboard implementation](https://github.com/k0adh/c64-lab/tree/feature/vice-keyboard) remains on `feature/vice-keyboard`.
+- **Native game development.** The lab progressed from BASIC to ACME assembly, custom characters, VIC-II sprites and SID sound. Six game binaries and their sources are now on `main`.
+- **Playtesting and regression checks.** Night Shift playtesting led to WASD hints, quieter alley effects and a fix for walking through cats. A scripted 6502 run banked all 21 snacks over three nights. The Night Shift and One Breath previews reconstruct video memory with illustrative timing. Hardware verification is still outstanding.
+
+## Roadmap
+
+### Finish the development workflow
+
+- [ ] Verify the smoke test from a fresh checkout and record the dependencies and expected screen. Add an automated check for the displayed text.
+- [ ] Review and merge the keyboard changes. Confirm that the tunnel exposes both tools and that the returned live screenshot shows `42` followed by `READY.`.
+- [ ] Add an MCP tool to load a selected game PRG into VICE, send repeatable inputs and capture the result. Test it against a known game interaction.
+- [ ] Check in the CPU regression tests and document reproducible builds for every game. Build and playtest Midnight Bandit.
+
+### Test hardware and cartridge builds
+
+- [ ] Check controls, sound and PAL/NTSC timing in VICE, on the C64 Ultimate and on an original C64. Record results per game.
+- [ ] Package a game as a cartridge image, test it in VICE and on the Ultimate, then verify a physical cartridge on original hardware.
+
+### Prototype network play
+
+- [ ] **LINK64** — Test a SwiftLink serial connection between two VICE instances. Measure round-trip latency, check packet integrity and synchronize two sprites. Repeat with the Ultimate and VICE.
+- [ ] **Two-player arcade game** — Build an original cooperative shooter with a shared survival objective and competing individual scores. Verify that both machines agree on game state.
+- [ ] **Online lobby** — Pair players by callsign in a C64 waiting room. Validate scores on the server and publish a simple HTML leaderboard with individual and team results.
+
+Other experiments include C development, GEOS and a text-mode browser.
+
+## Build and test locally
+
+To rebuild either of the two games with previews, run ACME from the games directory. Each source includes its own assets.
+
+```bash
+cd games
+acme night-shift.asm
+acme one-breath.asm
+```
+
+For the Debian smoke test, start at the repository root with `petcat`, `x64sc`, `xvfb-run`, `timeout` and the C64 ROMs available.
+
+```bash
+./smoke-test.sh
+```
+
+Open the PNG at the printed path and check for `HELLO VICE` followed by `READY.`. The script checks for a screenshot and the cycle limit. The text check is manual.
+
+## Remote testing
 
 ### Start the MCP server on Debian
 
@@ -51,9 +104,3 @@ tunnel-client run --profile c64-lab
 ```
 
 With the tunnel client running, add a private custom MCP server in ChatGPT Plugins, choose **Tunnel**, and select the same tunnel. For the server's authentication setting, choose **No authentication**. The private tunnel authenticates the connection. Create and install the plugin, then call `run_smoke_test` and verify the returned screenshot.
-
-## Later experiments
-
-- Try C and 6510 assembly alongside BASIC.
-- Extend the MCP connection so a coding assistant can load programs, send input, and inspect VICE.
-- Explore GEOS and a text-mode browser.
