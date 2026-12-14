@@ -6,7 +6,7 @@ C64 Lab builds original Commodore 64 games in BASIC and 6510 assembly. We use VI
 
 ## Play a game
 
-Six games and a [local two-player Friendly Fire prototype](games/friendly-fire/) are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
+Seven games and a [local two-player Friendly Fire prototype](games/friendly-fire/) are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
 
 ```bash
 x64sc -autostart games/night-shift.prg
@@ -16,6 +16,7 @@ Press Space to start. Use A/D to walk, W/S to climb, Space to vault and period t
 
 | Game | Program | Source | Guide |
 | --- | --- | --- | --- |
+| Carrier Lock | [PRG](games/carrier-lock/carrier-lock.prg) | [Assembly](games/carrier-lock/carrier-lock.asm) | [Controls and preview](games/carrier-lock/) |
 | Night Shift | [PRG](games/night-shift.prg) | [Assembly](games/night-shift.asm) | [Controls and preview](games/night-shift.md) |
 | One Breath | [PRG](games/one-breath.prg) | [Assembly](games/one-breath.asm) | [Controls and preview](games/one-breath.md) |
 | Moon Drift | [PRG](games/moon-drift.prg) | [Assembly](games/moon-drift.asm) | |
@@ -30,7 +31,7 @@ Press Space to start. Use A/D to walk, W/S to climb, Space to vault and period t
 - **BASIC to VICE.** [The smoke test](smoke-test.sh) builds [hello.bas](hello.bas) with `petcat`, starts headless VICE under Xvfb and captures a PNG.
 - **Remote emulator access.** The Debian MCP server exposes `run_smoke_test`. The authenticated tunnel connected and discovered the tool. The server returns a screenshot on success or diagnostic output on failure.
 - **Interactive keyboard control.** All five keyboard tests passed on Debian with VICE 3.9, including the live test that sends BASIC commands across two calls. The [keyboard implementation](https://github.com/k0adh/c64-lab/tree/feature/vice-keyboard) remains on `feature/vice-keyboard`.
-- **Native game development.** The lab progressed from BASIC to ACME assembly, custom characters, VIC-II sprites and SID sound. Six game binaries and their sources are now on `main`.
+- **Native game development.** The lab progressed from BASIC to ACME assembly, custom characters, VIC-II sprites and SID sound. Seven game binaries and their sources are now on `main`.
 - **Playtesting and regression checks.** Night Shift playtesting led to WASD hints, quieter alley effects and a fix for walking through cats. A scripted 6502 run banked all 21 snacks over three nights. The Night Shift and One Breath previews reconstruct video memory with illustrative timing. Hardware verification is still outstanding.
 
 ## Roadmap
