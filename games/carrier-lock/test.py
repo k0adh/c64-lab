@@ -18,6 +18,7 @@ def tick(press=False):
  cpu.step();cpu.step()
  m[0xd011]=155
  run()
+def codes(s):return bytes(ord(c.upper())%64 for c in s)
 def verify(capture=lambda:None):
  run()
  tick(True)
@@ -28,9 +29,16 @@ def verify(capture=lambda:None):
    if i in (0,1) and val('delay')==4:capture()
    if val('pos')==val('target')+val('width')//2:break
    tick()
+  speed=[4,3,3][i//5]
+  cell=val('pos')-val('target')
+  if val('direction')==255:cell=val('width')-1-cell
+  error=cell*speed+speed-val('delay')-val('width')*speed//2
   tick(True)
+  assert val('offset')==abs(error)
+  assert val('best')==val('attempts')==i+1
   assert val('count')==i+1
  assert val('mode')==0 and val('lives')==3
+ assert bytes(m[1750:1777])==codes('hits 15/15  best 15  near 0')
  assert ''.join(chr(64+m[1624+valx]) for valx in m[sym['cells']:sym['cells']+15])=='RADIOCHECKHELLO'
  tick();tick(True)
  for _ in range(20):tick(True)
@@ -42,5 +50,19 @@ def verify(capture=lambda:None):
  assert val('mode')==0 and val('lives')==0
  tick();tick(True)
  assert val('lives')==3 and val('mode')==1
+ assert val('best')==val('near')==val('attempts')==0
+ for diff in (-1,10,20):
+  tick()
+  while True:
+   cell=val('pos')-val('target')
+   if val('direction')==255:cell=4-cell
+   if cell*4+4-val('delay')==diff:break
+   tick()
+  tick(True)
+  assert val('offset')==abs(diff-10)
+  label={-1:'early 11 frames ',10:'   dead centre  ',20:'late  10 frames '}[diff]
+  assert bytes(m[1556:1572])==codes(label)
+ assert bytes(m[1750:1777])==codes('hits 01/03  best 01  near 2')
+ print('PASS timing, streaks and near misses')
  print('PASS 15 letters, key hold, timeouts, early taps, replay')
 if __name__=='__main__':verify()

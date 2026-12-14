@@ -84,6 +84,11 @@ idle
  adc direction
  cmp #32
  bcc +
+ inc attempts
+ lda #0
+ sta offset
+ ldx #48
+ jsr caption
  jmp miss
 + sta pos
  jsr needle
@@ -97,11 +102,18 @@ start
  lda #0
  sta count
  sta band
+ sta attempts
+ sta streak
+ sta best
+ sta near
+ jsr stats
  lda #1
  sta mode
  sta direction
  jmp setup
 check
+ inc attempts
+ jsr timing
  lda pos
  sec
  sbc target
@@ -118,6 +130,12 @@ check
  lda #17
  jsr sound
  inc count
+ inc streak
+ lda streak
+ cmp best
+ bcc +
+ sta best
++ jsr stats
  lda count
  cmp #15
  beq won
@@ -132,6 +150,9 @@ won
  ldx #120
  bne finish
 miss
+ lda #0
+ sta streak
+ jsr stats
  lda #8
  sta sid+1
  lda #129
@@ -262,6 +283,130 @@ band !byte 0
 count !byte 0
 lives !byte 0
 seed !byte 0
+; Compute elapsed ticks from entry into green, normalized to travel direction.
+timing
+ lda direction
+ bmi backwards
+ lda pos
+ sec
+ sbc target
+ jmp distance
+backwards
+ lda target
+ clc
+ adc width
+ sec
+ sbc #1
+ sec
+ sbc pos
+distance
+ sta delta
+ cmp #255
+ beq closecall
+ cmp width
+ bne +
+closecall
+ inc near
++ ldx band
+ lda speeds,x
+ sec
+ sbc delay
+ ldy speeds,x
+- clc
+ adc delta
+ dey
+ bne -
+ sec
+ sbc centres,x
+ sta offset
+ ldx #32
+ lda offset
+ beq caption
+ ldx #16
+ lda offset
+ bpl caption
+ eor #255
+ clc
+ adc #1
+ sta offset
+ ldx #0
+caption
+ ldy #0
+- lda labels,x
+ sta screen+532,y
+ lda #7
+ sta color+532,y
+ inx
+ iny
+ cpy #16
+ bne -
+ lda offset
+ beq return
+ ldx #18
+ jsr two
+return
+ rts
+stats
+ ldx #26
+- lda bar,x
+ sta screen+726,x
+ lda #14
+ sta color+726,x
+ dex
+ bpl -
+ ldx #11
+ lda count
+ jsr pair
+ ldx #14
+ lda attempts
+ jsr pair
+ ldx #23
+ lda best
+ jsr pair
+ lda near
+ ora #48
+ sta screen+752
+ rts
+pair
+ jsr digits
+ sta screen+720,x
+ tya
+ sta screen+721,x
+ rts
+two
+ jsr digits
+ sta screen+520,x
+ tya
+ sta screen+521,x
+ rts
+digits
+ ldy #48
+- cmp #10
+ bcc +
+ sbc #10
+ iny
+ bne -
++ ora #48
+ pha
+ tya
+ sta delta
+ pla
+ tay
+ lda delta
+ rts
+labels
+ !scr "early 00 frames "
+ !scr "late  00 frames "
+ !scr "   dead centre  "
+ !scr "   no signal    "
+bar !scr "hits 00/00  best 00  near 0"
+centres !byte 10,4,3
+delta !byte 0
+offset !byte 0
+attempts !byte 0
+streak !byte 0
+best !byte 0
+near !byte 0
 *=$2000
 font
  !byte 0,0,0,0,0,0,0,0,60,102,102,126,102,102,102,0,124,102,102,124,102,102,124,0
