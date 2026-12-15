@@ -4,6 +4,8 @@ C64 Lab builds original Commodore 64 games in BASIC and 6510 assembly. We use VI
 
 **[SILICA-64](silica-64/README.md)** explores offline neural inference on a stock 6510 with 64 KiB of RAM and up to 1 MiB of cartridge ROM. The first planned experiment is handwritten digit recognition.
 
+**[CHAT/64](chat64/)** connects a BASIC V2 terminal to ChatGPT, Claude and Grok through a Python serial gateway. Start with the offline echo test.
+
 ## Play a game
 
 Seven games and a [local two-player Friendly Fire prototype](games/friendly-fire/) are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
