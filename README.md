@@ -8,7 +8,7 @@ C64 Lab builds original Commodore 64 games in BASIC and 6510 assembly. We use VI
 
 ## Play a game
 
-Seven games and a [local two-player Friendly Fire prototype](games/friendly-fire/) are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
+Eight games and a [local two-player Friendly Fire prototype](games/friendly-fire/) are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
 
 ```bash
 x64sc -autostart games/night-shift.prg
@@ -18,6 +18,7 @@ Press Space to start. Use A/D to walk, W/S to climb, Space to vault and period t
 
 | Game | Program | Source | Guide |
 | --- | --- | --- | --- |
+| Fidget Widget | [PRG](games/fidget-widget.prg) | [Assembly](games/fidget-widget/fidget-widget.asm) | [Controls and par verification](games/fidget-widget/) |
 | Carrier Lock | [PRG](games/carrier-lock.prg) | [Assembly](games/carrier-lock/carrier-lock.asm) | [Controls and preview](games/carrier-lock/) |
 | Night Shift | [PRG](games/night-shift.prg) | [Assembly](games/night-shift.asm) | [Controls and preview](games/night-shift.md) |
 | One Breath | [PRG](games/one-breath.prg) | [Assembly](games/one-breath.asm) | [Controls and preview](games/one-breath.md) |
