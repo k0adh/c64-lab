@@ -32,8 +32,8 @@ Press Space to start. Use A/D to walk, W/S to climb, Space to vault and period t
 ## Milestones reached
 
 - **BASIC to VICE.** [The smoke test](smoke-test.sh) builds [hello.bas](hello.bas) with `petcat`, starts headless VICE under Xvfb and captures a PNG.
-- **Remote emulator access.** The Debian MCP server exposes `run_smoke_test`. The authenticated tunnel connected and discovered the tool. The server returns a screenshot on success or diagnostic output on failure.
-- **Interactive keyboard control.** All five keyboard tests passed on Debian with VICE 3.9, including the live test that sends BASIC commands across two calls. The [keyboard implementation](https://github.com/k0adh/c64-lab/tree/feature/vice-keyboard) remains on `feature/vice-keyboard`.
+- **Remote emulator access.** The Debian MCP server exposes `run_smoke_test` and `c64_keyboard`. The authenticated tunnel connected and discovered the tool. The server returns a screenshot on success or diagnostic output on failure.
+- **Interactive keyboard control.** All five keyboard tests passed on Debian with VICE 3.9, including the live test that sends BASIC commands across two calls. The [keyboard implementation](vice_keys.py) and [regression tests](test_keyboard.py) are on `main`.
 - **Native game development.** The lab progressed from BASIC to ACME assembly, custom characters, VIC-II sprites and SID sound. Seven game binaries and their sources are now on `main`.
 - **Playtesting and regression checks.** Night Shift playtesting led to WASD hints, quieter alley effects and a fix for walking through cats. A scripted 6502 run banked all 21 snacks over three nights. The Night Shift and One Breath previews reconstruct video memory with illustrative timing. Hardware verification is still outstanding.
 
@@ -42,7 +42,8 @@ Press Space to start. Use A/D to walk, W/S to climb, Space to vault and period t
 ### Finish the development workflow
 
 - [ ] Verify the smoke test from a fresh checkout and record the dependencies and expected screen. Add an automated check for the displayed text.
-- [ ] Review and merge the keyboard changes. Confirm that the tunnel exposes both tools and that the returned live screenshot shows `42` followed by `READY.`.
+- [x] Merge VICE keyboard support into `main`.
+- [ ] Verify the deployed `main` checkout through the tunnel. Confirm both tools are available and the live keyboard test shows `42` followed by `READY.`.
 - [ ] Add an MCP tool to load a selected game PRG into VICE, send repeatable inputs and capture the result. Test it against a known game interaction.
 - [ ] Check in the CPU regression tests and document reproducible builds for every game. Build and playtest Midnight Bandit.
 
@@ -91,6 +92,12 @@ python3 -m venv "$HOME/.venvs/c64-lab"
 ```
 
 Open `~/c64-lab-mcp.png` and verify that it shows `HELLO VICE`. The client starts `mcp_server.py` over stdio and saves the image returned by the tool.
+
+### Test the keyboard
+
+Run `python -m unittest -v test_keyboard` in the virtual environment for the offline checks. For the live test, also install `xdotool` and ImageMagick's `import` command. Run `VICE_LIVE=1 python -m unittest -v test_keyboard` and check `keyboard-check.png` for `42` followed by `READY.`.
+
+The `c64_keyboard` tool shares one VICE session across calls. Send empty text to inspect the screen. Setting `restart=True` discards the current session. The session expires after 15 minutes of inactivity.
 
 ### Connect the droplet to ChatGPT
 
