@@ -1,0 +1,12 @@
+Boot -> first vault, exact bank 1 data, PASS
+Vault 1/1 solved; now bank 1, room 2
+Vault 1/2 solved; now bank 1, room 3
+Vault 1/3 solved; now bank 1, room 4
+Vault 1/4 solved; now bank 1, room 5
+Vault 1/5 solved; now bank 1, room 6
+Vault 1/6 solved; now bank 1, room 7
+Vault 1/7 solved; now bank 1, room 8
+Vault 1/8 solved; now bank 2, room 1
+Bank transition 1 -> 2: PASS (2364 legal moves)
+Final bank/vault 63/8 solved, victory flag set: PASS (151 legal moves)
+All 504 cartridge rooms copied and rendered via native 6502 loader: PASS
