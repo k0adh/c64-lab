@@ -6,6 +6,8 @@ C64 Lab builds original Commodore 64 games in BASIC and 6510 assembly. We use VI
 
 **[CHAT/64](chat64/)** connects a BASIC V2 terminal to ChatGPT, Claude and Grok through a Python serial gateway. Start with the offline echo test.
 
+**[TAPE/64](tape64/)** replays three SPY sessions as a scrolling stock ticker with five-minute candlesticks. [Watch the VICE capture](tape64/SPY-Tape64.gif) or boot the [cartridge](tape64/SPY-Tape64.crt?raw=true).
+
 ## Play a game
 
 Eight games and a [local two-player Friendly Fire prototype](games/friendly-fire/) are on [the main branch in games/](games/). With VICE installed, run this from the repository root.
