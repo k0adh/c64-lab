@@ -1,0 +1,9 @@
+#!/bin/bash
+set -eo pipefail
+export LC_ALL=C
+dir="$PWD"/exports
+mkdir -p "$dir"
+./timing | ffmpeg -filter_threads 3 -threads 2 -v error -y -f rawvideo -video_size 1200x900 -pixel_format rgb24 -framerate 60000/1001 -i - -i pulse.wav \
+ -map 0:v:0 -map 1:a:0 -c:v libx264 -threads:v 4 -preset fast -g 120 -crf 16 -vf 'scale=1200:900:flags=lanczos:out_color_matrix=bt709,format=yuv420p,setsar=1' -color_trc bt709 -color_primaries bt709 -colorspace bt709 -c:a aac -b:a 192k -ar 48000 -af 'volume=-2.4dB' -movflags +faststart -metadata title='Channel 42 — Night Run' -metadata comment='Apple IIe • 4:3 • 60000/1001 progressive • original synthesized music' "$dir/Night-Run.mp4" \
+ -map 0:v:0 -map 1:a:0 -target ntsc-dvd -vf 'scale=720:480:flags=lanczos:out_color_matrix=bt601,format=yuv422p,tinterlace=mode=interleave_top,setfield=tff,scale=720:480:interl=1:flags=bicubic,format=yuv420p,setsar=8/9' \
+ -c:v mpeg2video -r 30000/1001 -flags +ilme+ildct -field_order tt -top 1 -alternate_scan 1 -video_format ntsc -seq_disp_ext always -color_primaries smpte170m -color_trc smpte170m -colorspace smpte170m -pix_fmt yuv420p -threads:v 2 -g 15 -bf 2 -aspect 4:3 -b:v 6800k -maxrate:v 8800k -bufsize:v 1835008 -f vob -c:a ac3 -ar 48000 -ac 2 -b:a 256k -af 'volume=-2.4dB' "$dir/Night-Run-NTSC.mpg"
